@@ -87,7 +87,7 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-24 \
-            -DANDROID_STL=c++_static \
+            -DANDROID_STL=c++_shared \
             -DLIBROMFS_PROJECT_NAME=Compendium \
             -DLIBROMFS_PREBUILT_GENERATOR="$GITHUB_WORKSPACE/build-host-libromfs/libromfs-generator" \
             -DLIBROMFS_RESOURCE_LOCATION="$GITHUB_WORKSPACE/resources" \
@@ -108,6 +108,8 @@ jobs:
           test -s build-android/libCompendium.so
           cp build-android/libCompendium.so \
             library/borealis/android-project/app/src/main/jniLibs/arm64-v8a/libCompendium.so
+          cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" \
+            library/borealis/android-project/app/src/main/jniLibs/arm64-v8a/libc++_shared.so
 
       - name: Check native libraries load on Android 10
         run: |
