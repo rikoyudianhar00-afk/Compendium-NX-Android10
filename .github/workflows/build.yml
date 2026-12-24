@@ -109,6 +109,19 @@ jobs:
           cp build-android/libCompendium.so \
             library/borealis/android-project/app/src/main/jniLibs/arm64-v8a/libCompendium.so
 
+      - name: Check native libraries load on Android 10
+        run: |
+          READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          BAD=$("$READELF" -W --dyn-syms library/borealis/android-project/app/src/main/jniLibs/arm64-v8a/*.so \
+            | awk '$5=="GLOBAL" && $7=="UND" && $8 ~ /@LIBC_[R-Z]/')
+          if [ -n "$BAD" ]; then echo "$BAD"; exit 1; fi
+
+      - name: Enable legacy storage (Android 10)
+        run: |
+          M=library/borealis/android-project/app/src/main/AndroidManifest.xml
+          sed -i 's|android:allowBackup="true"|& android:requestLegacyExternalStorage="true"|' "$M"
+          grep -q requestLegacyExternalStorage "$M"
+
       - name: Build Android APK
         working-directory: library/borealis/android-project
         run: |
